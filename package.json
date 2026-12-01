@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "discord-interactions": "^4.4.0",
-    "hono": "^4.13.14"
+    "hono": "^4.13.21"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
