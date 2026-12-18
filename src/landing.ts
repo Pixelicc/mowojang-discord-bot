@@ -16,31 +16,31 @@ const EXAMPLE_PROFILE = {
 const EXAMPLE_STATUS = [
   {
     name: "Mowojang API - GET /:username",
-    hostname: "mowojang.matdoes.dev",
+    hostname: "mowojang.racon.rip",
     status: 200,
     latency: "309 ms",
   },
   {
     name: "Mowojang API - GET /:UUID",
-    hostname: "mowojang.matdoes.dev",
+    hostname: "mowojang.racon.rip",
     status: 200,
     latency: "309 ms",
   },
   {
     name: "Mowojang API - GET /session/minecraft/profile/:UUID",
-    hostname: "mowojang.matdoes.dev",
+    hostname: "mowojang.racon.rip",
     status: 200,
     latency: "330 ms",
   },
   {
     name: "Mowojang API - GET /users/profiles/minecraft/:username",
-    hostname: "mowojang.matdoes.dev",
+    hostname: "mowojang.racon.rip",
     status: 200,
     latency: "310 ms",
   },
   {
     name: "Mowojang API - POST / - [username,UUID]",
-    hostname: "mowojang.matdoes.dev",
+    hostname: "mowojang.racon.rip",
     status: 200,
     latency: "330 ms",
   },

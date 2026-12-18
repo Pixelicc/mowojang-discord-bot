@@ -2,7 +2,7 @@ import packageJSON from "../../package.json";
 import { undashUUID, validatePlayer, validateUUID } from "./index";
 
 const fetchApi = (path: string) =>
-  fetch(`https://mowojang.matdoes.dev/${path}`, {
+  fetch(`https://mowojang.racon.rip/${path}`, {
     cf: {
       cacheTtl: 300,
       cacheEverything: true,
