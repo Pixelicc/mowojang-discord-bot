@@ -34,7 +34,7 @@ const renderMarkdownCard = (filename: string, title: string, sections: MarkdownS
 };
 
 const PRIVACY_POLICY_SECTIONS: MarkdownSection[] = [
-  { heading: "Last Updated", body: "2026-09-27" },
+  { heading: "Last Updated", body: "2026-12-18" },
   {
     heading: "Data collected",
     body: "The Minecraft username or UUID you provide as a command argument, and an anonymous per-command usage counter (e.g. how many times /profile has been run in total).",
