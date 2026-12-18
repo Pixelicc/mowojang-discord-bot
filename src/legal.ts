@@ -49,7 +49,7 @@ const PRIVACY_POLICY_SECTIONS: MarkdownSection[] = [
   },
   {
     heading: "Third-Parties",
-    body: "The Minecraft username or UUID you provide as a command argument is forwarded to the third-party API mowojang.matdoes.dev to resolve profile data. The bot runs on Cloudflare Workers, which processes requests and may generate its own infrastructure logs under Cloudflare's privacy practices.",
+    body: "The Minecraft username or UUID you provide as a command argument is forwarded to the third-party API mowojang.racon.rip to resolve profile data. The bot runs on Cloudflare Workers, which processes requests and may generate its own infrastructure logs under Cloudflare's privacy practices.",
   },
   {
     heading: "Your Rights",
