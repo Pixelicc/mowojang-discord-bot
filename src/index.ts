@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { InteractionResponseType, InteractionType, verifyKey } from "discord-interactions";
+import { InteractionResponseFlags, InteractionResponseType, InteractionType, verifyKey } from "discord-interactions";
 import { commands } from "./commands";
 import type { Command, DiscordInteraction } from "../types";
 import { renderPrivacyPage, renderTermsPage } from "./legal";
@@ -70,7 +70,11 @@ app.post("/interactions", async (c) => {
     if (command) {
       c.executionCtx.waitUntil(incrementCommandStatistic(c.env, commandName));
       c.executionCtx.waitUntil(updateCommandResponse(command, interaction, c.env));
-      return c.json({ type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE });
+      const isPrivate = interaction.data.options?.some((option) => option.name === "private" && option.value === true);
+      return c.json({
+        type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+        ...(isPrivate ? { data: { flags: InteractionResponseFlags.EPHEMERAL } } : {}),
+      });
     }
 
     console.warn(`Received unknown command /${commandName}`);

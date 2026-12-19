@@ -12,10 +12,19 @@ import {
 } from "./utils";
 import { EMBEDS } from "./embeds";
 import { COMPONENTS } from "./components";
-import type { Command } from "../types";
+import type { Command, CommandOption } from "../types";
 
-const getOptionValue = (interaction: Parameters<Command["execute"]>[0], name: string): string =>
-  interaction.data?.options?.find((option) => option.name === name)?.value.trim() ?? "";
+const privateOption: CommandOption = {
+  type: 5,
+  name: "private",
+  description: "Only show the response to you",
+  required: false,
+};
+
+const getOptionValue = (interaction: Parameters<Command["execute"]>[0], name: string): string => {
+  const value = interaction.data?.options?.find((option) => option.name === name)?.value;
+  return typeof value === "string" ? value.trim() : "";
+};
 
 const invalidInputResponse = () => ({
   type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -32,6 +41,7 @@ export const uuidCommand: Command = {
       description: "Minecraft Username",
       required: true,
     },
+    privateOption,
   ],
   execute: async (interaction) => {
     const username = getOptionValue(interaction, "username");
@@ -78,6 +88,7 @@ export const usernameCommand: Command = {
       description: "Minecraft UUID",
       required: true,
     },
+    privateOption,
   ],
   execute: async (interaction) => {
     const uuid = getOptionValue(interaction, "uuid");
@@ -125,6 +136,7 @@ export const profileCommand: Command = {
       description: "Minecraft Username or UUID",
       required: true,
     },
+    privateOption,
   ],
   execute: async (interaction) => {
     const rawPlayer = getOptionValue(interaction, "player");
@@ -172,6 +184,7 @@ export const sessionCommand: Command = {
       description: "Minecraft Username or UUID",
       required: true,
     },
+    privateOption,
   ],
   execute: async (interaction) => {
     const player = getOptionValue(interaction, "player");
@@ -225,6 +238,7 @@ export const sessionCommand: Command = {
 export const statsCommand: Command = {
   name: "stats",
   description: "View Statistics",
+  options: [privateOption],
   execute: async (_interaction, env) => {
     const stats = await getCommandStatistics(env);
     const entries = Object.entries(stats).sort(([, a], [, b]) => b - a);
@@ -248,6 +262,7 @@ export const statsCommand: Command = {
 export const statusCommand: Command = {
   name: "status",
   description: "View the Status of Mowojang and related Minecraft APIs",
+  options: [privateOption],
   execute: async () => {
     try {
       const statuses = await fetchStatuses();

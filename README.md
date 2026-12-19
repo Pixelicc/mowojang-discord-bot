@@ -15,5 +15,7 @@ Look up Minecraft profiles, sessions, and API status right from Discord.
 | `/status`           | Check Mowojang and related Minecraft API status. |
 | `/stats`            | View bot command statistics.                     |
 
+Every command accepts an optional `private` boolean. Set it to `true` to make the response visible only to you. Responses are public by default.
+
 > [!NOTE]
 > This Project is not affiliated or endorsed by [Mojang Studios](https://www.minecraft.net/en-us).
