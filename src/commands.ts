@@ -278,7 +278,7 @@ export const convertCommand: Command = {
         format === "dashed"
           ? dashUUID(profile.UUID)
           : format === "intarray"
-            ? `[I;${UUIDToIntArray(profile.UUID).join(",")}]`
+            ? UUIDToIntArray(profile.UUID)
             : undashUUID(profile.UUID);
       return [{ username: profile.username, UUID: uuid }];
     });
@@ -290,9 +290,14 @@ export const convertCommand: Command = {
     }
     const list =
       outputFormat === "csv"
-        ? ["Username,UUID", ...results.map((result) => [result.username, result.UUID].map(csvCell).join(","))].join(
-            "\r\n",
-          )
+        ? [
+            "Username,UUID",
+            ...results.map((result) =>
+              [result.username, Array.isArray(result.UUID) ? `[${result.UUID.join(",")}]` : result.UUID]
+                .map(csvCell)
+                .join(","),
+            ),
+          ].join("\r\n")
         : outputFormat === "json"
           ? JSON.stringify(results, null, 2)
           : results.map((result) => JSON.stringify(result)).join("\n");
