@@ -1,7 +1,11 @@
 import { InteractionResponseType } from "discord-interactions";
 import {
   getProfile,
+  getProfiles,
   getSession,
+  dashUUID,
+  undashUUID,
+  UUIDToIntArray,
   validatePlayer,
   validateUUID,
   fetchStatuses,
@@ -29,6 +33,11 @@ const invalidInputResponse = () => ({
   type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
   data: { embeds: [EMBEDS.INVALID_INPUT] },
 });
+
+const csvCell = (value: string): string => {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+};
 
 export const uuidCommand: Command = {
   name: "uuid",
@@ -172,6 +181,99 @@ export const profileCommand: Command = {
   },
 };
 
+export const convertCommand: Command = {
+  name: "convert",
+  description: "Convert multiple Minecraft Usernames or UUIDs",
+  options: [
+    {
+      type: 3,
+      name: "players",
+      description: "Usernames or UUIDs separated by commas or spaces",
+      required: true,
+    },
+    {
+      type: 3,
+      name: "uuid_format",
+      description: "UUID Format",
+      required: false,
+      choices: [
+        { name: "Undashed", value: "undashed" },
+        { name: "Dashed", value: "dashed" },
+        { name: "IntArray", value: "intarray" },
+      ],
+    },
+    privateOption,
+  ],
+  execute: async (interaction) => {
+    const players = getOptionValue(interaction, "players")
+      .split(/[\s,]+/)
+      .filter(Boolean);
+    if (!players.length) return invalidInputResponse();
+    const format = interaction.data?.options?.find((option) => option.name === "uuid_format")?.value ?? "undashed";
+    if (format !== "undashed" && format !== "dashed" && format !== "intarray") {
+      return {
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: "Invalid UUID Format. Choose Undashed, Dashed, or IntArray." },
+      };
+    }
+
+    const validPlayers = players.filter(validatePlayer);
+    const profilesByPlayer = new Map<string, { UUID: string; username: string }>();
+    let lookupFailed = false;
+    if (validPlayers.length) {
+      try {
+        const profiles = await getProfiles([...new Set(validPlayers)]);
+        for (const profile of profiles) {
+          profilesByPlayer.set(profile.username.toLowerCase(), profile);
+          profilesByPlayer.set(undashUUID(profile.UUID).toLowerCase(), profile);
+        }
+      } catch (err) {
+        console.error(`[convert] Failed to fetch profiles: ${err instanceof Error ? err.message : String(err)}`);
+        lookupFailed = true;
+      }
+    }
+
+    const lines = players.map((player) => {
+      if (!validatePlayer(player)) return [player, "Invalid Input"];
+      if (lookupFailed) return [player, "Error"];
+      const profile = profilesByPlayer.get(undashUUID(player).toLowerCase());
+      if (!profile) return [player, "Not Found"];
+      const uuid =
+        format === "dashed"
+          ? dashUUID(profile.UUID)
+          : format === "intarray"
+            ? `[I;${UUIDToIntArray(profile.UUID).join(",")}]`
+            : undashUUID(profile.UUID);
+      return [profile.username, uuid];
+    });
+    const list = ["Username,UUID", ...lines.map((line) => line.map(csvCell).join(","))].join("\r\n");
+    if (list.length + 8 <= 4096 && !list.includes("`")) {
+      return {
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+          allowed_mentions: { parse: [] },
+          embeds: [
+            {
+              title: "Minecraft Profiles",
+              description: `\`\`\`\n${list}\n\`\`\``,
+              color: 0xa67996,
+            },
+          ],
+        },
+      };
+    }
+    return {
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: { content: "Result:", allowed_mentions: { parse: [] } },
+      attachment: {
+        filename: `mowojang-result-${Math.floor(Date.now() / 1000)}.csv`,
+        content: list,
+        contentType: "text/csv;charset=utf-8",
+      },
+    };
+  },
+};
+
 export const sessionCommand: Command = {
   name: "session",
   description: "Look up a Session Profile including skin and cape by Username or UUID",
@@ -292,6 +394,7 @@ export const commands: Record<string, Command> = {
   [uuidCommand.name]: uuidCommand,
   [usernameCommand.name]: usernameCommand,
   [profileCommand.name]: profileCommand,
+  [convertCommand.name]: convertCommand,
   [sessionCommand.name]: sessionCommand,
   [statsCommand.name]: statsCommand,
   [statusCommand.name]: statusCommand,

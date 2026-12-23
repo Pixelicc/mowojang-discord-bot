@@ -12,6 +12,7 @@ Look up Minecraft profiles, sessions, and API status right from Discord.
 | `/session <player>` | View a session profile, including skin and cape. |
 | `/uuid <username>`  | Convert a username to a UUID.                    |
 | `/username <uuid>`  | Convert a UUID to a username.                    |
+| `/convert <players>` | Convert usernames and UUIDs for multiple players. |
 | `/status`           | Check Mowojang and related Minecraft API status. |
 | `/stats`            | View bot command statistics.                     |
 

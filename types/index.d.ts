@@ -7,6 +7,7 @@ export interface CommandOption {
   name: string;
   description: string;
   required?: boolean;
+  choices?: { name: string; value: string }[];
 }
 
 export interface Command {
@@ -24,6 +25,7 @@ export interface Command {
 export interface DiscordInteractionResponse {
   type: number;
   data?: Record<string, unknown>;
+  attachment?: { filename: string; content: string; contentType?: string };
 }
 
 export interface StatusResult {

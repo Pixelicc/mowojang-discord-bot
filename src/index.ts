@@ -16,23 +16,38 @@ const addTimingFooter = <T extends object>(data: T, start: number): T => {
   return { ...data, embeds: embeds.map((embed) => ({ ...embed, footer: { text } })) };
 };
 
-const updateCommandResponse = async (command: Command, interaction: DiscordInteraction, env: Env): Promise<void> => {
+export const updateCommandResponse = async (
+  command: Command,
+  interaction: DiscordInteraction,
+  env: Env,
+): Promise<void> => {
   const start = Date.now();
-  const rawData = await Promise.resolve(command.execute(interaction, env))
-    .then((result) => result.data ?? { content: "An error occurred. Please try again." })
-    .catch(() => {
-      console.error(`/${command.name} failed`);
-      return { content: "An error occurred. Please try again." };
-    });
-  const data = addTimingFooter(rawData, start);
+  const result = await Promise.resolve(command.execute(interaction, env)).catch(() => {
+    console.error(`/${command.name} failed`);
+    return {
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: { content: "An Error occurred. Please try again." },
+    };
+  });
+  const data = addTimingFooter(result.data ?? { content: "An error occurred. Please try again." }, start);
 
   try {
+    let body: string | FormData = JSON.stringify(data);
+    let headers: Record<string, string> | undefined = { "Content-Type": "application/json" };
+    if ("attachment" in result && result.attachment) {
+      const { filename, content, contentType } = result.attachment;
+      const form = new FormData();
+      form.set("payload_json", JSON.stringify({ ...data, attachments: [{ id: 0, filename }] }));
+      form.set("files[0]", new File([content], filename, { type: contentType ?? "text/plain;charset=utf-8" }));
+      body = form;
+      headers = undefined;
+    }
     const response = await fetch(
       `https://discord.com/api/v10/webhooks/${env.DISCORD_APPLICATION_ID}/${interaction.token}/messages/@original`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        headers,
+        body,
       },
     );
     if (!response.ok) console.error(`/${command.name} response could not be updated`);
