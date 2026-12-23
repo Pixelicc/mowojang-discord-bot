@@ -19,15 +19,15 @@ function loadDevVars(): Record<string, string> {
 }
 
 const vars = { ...loadDevVars(), ...process.env };
-const applicationId = vars.DISCORD_APPLICATION_ID;
+const appID = vars.DISCORD_APPLICATION_ID;
 const token = vars.DISCORD_TOKEN;
 
-if (!applicationId || !token) {
+if (!appID || !token) {
   console.error("DISCORD_APPLICATION_ID and DISCORD_TOKEN are required to register commands.");
   process.exit(1);
 }
 
-const response = await fetch(`https://discord.com/api/v10/applications/${applicationId}/commands`, {
+const response = await fetch(`https://discord.com/api/v10/applications/${appID}/commands`, {
   method: "PUT",
   headers: {
     "Content-Type": "application/json",
