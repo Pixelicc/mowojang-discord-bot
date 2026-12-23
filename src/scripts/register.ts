@@ -27,9 +27,7 @@ if (!applicationId || !token) {
   process.exit(1);
 }
 
-const URL = `https://discord.com/api/v10/applications/${applicationId}/commands`;
-
-const response = await fetch(URL, {
+const response = await fetch(`https://discord.com/api/v10/applications/${applicationId}/commands`, {
   method: "PUT",
   headers: {
     "Content-Type": "application/json",
