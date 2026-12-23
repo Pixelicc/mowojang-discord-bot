@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
+    "postdeploy": "npm run register",
     "dev": "wrangler dev",
     "start": "wrangler dev",
     "types": "wrangler types",

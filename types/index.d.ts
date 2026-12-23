@@ -43,7 +43,7 @@ export interface StatusEntry {
 export interface DiscordInteractionOption {
   name: string;
   type: number;
-  value: string;
+  value: string | boolean;
 }
 
 export interface DiscordInteractionUser {
