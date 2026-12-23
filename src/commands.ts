@@ -296,21 +296,6 @@ export const convertCommand: Command = {
         : outputFormat === "json"
           ? JSON.stringify(results, null, 2)
           : results.map((result) => JSON.stringify(result)).join("\n");
-    if (results.length <= 10 && list.length + 8 <= 4096 && !list.includes("`")) {
-      return {
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          allowed_mentions: { parse: [] },
-          embeds: [
-            {
-              title: "Minecraft Profiles",
-              description: `\`\`\`\n${list}\n\`\`\``,
-              color: 0xa67996,
-            },
-          ],
-        },
-      };
-    }
     return {
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
       data: { allowed_mentions: { parse: [] } },
