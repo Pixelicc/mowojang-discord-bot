@@ -3,7 +3,6 @@ import {
   getProfile,
   getSession,
   validatePlayer,
-  validateUsername,
   validateUUID,
   fetchStatuses,
   orderGroups,
@@ -44,13 +43,13 @@ export const uuidCommand: Command = {
     privateOption,
   ],
   execute: async (interaction) => {
-    const username = getOptionValue(interaction, "username");
-    if (!validateUsername(username)) return invalidInputResponse();
-    console.log(`[uuid] Looking up UUID for Username '${username}'`);
+    const player = getOptionValue(interaction, "username");
+    if (!validatePlayer(player)) return invalidInputResponse();
+    console.log(`[uuid] Looking up profile for '${player}'`);
     try {
-      const profile = await getProfile(username);
+      const profile = await getProfile(player);
       if (profile) {
-        console.log(`[uuid] Found UUID '${profile.UUID}' for '${profile.username}'`);
+        console.log(`[uuid] Found profile '${profile.username}' (${profile.UUID})`);
         return {
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
           data: {
@@ -59,7 +58,7 @@ export const uuidCommand: Command = {
           },
         };
       }
-      console.log(`[uuid] Username '${username}' not found.`);
+      console.log(`[uuid] Player '${player}' not found.`);
       return {
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
@@ -91,14 +90,13 @@ export const usernameCommand: Command = {
     privateOption,
   ],
   execute: async (interaction) => {
-    const uuid = getOptionValue(interaction, "uuid");
-    if (!validateUUID(uuid)) return invalidInputResponse();
-    console.log(`[username] Looking up Username for UUID '${uuid}'`);
-    const cleanUuid = uuid.replaceAll("-", "");
+    const player = getOptionValue(interaction, "uuid");
+    if (!validatePlayer(player)) return invalidInputResponse();
+    console.log(`[username] Looking up profile for '${player}'`);
     try {
-      const profile = await getProfile(cleanUuid);
+      const profile = await getProfile(player);
       if (profile) {
-        console.log(`[username] Found Username '${profile.username}' for ${profile.UUID}`);
+        console.log(`[username] Found profile '${profile.username}' (${profile.UUID})`);
         return {
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
           data: {
@@ -107,7 +105,7 @@ export const usernameCommand: Command = {
           },
         };
       }
-      console.log(`[username] UUID '${uuid}' not found.`);
+      console.log(`[username] Player '${player}' not found.`);
       return {
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
