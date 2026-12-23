@@ -1,11 +1,6 @@
 import packageJSON from "../../package.json";
 import { undashUUID, validatePlayer, validateUsername, validateUUID } from "./index";
 
-const headers = {
-  "Content-Type": "application/json",
-  "User-Agent": `workerd mowojang-discord-bot/${packageJSON.version} (https://github.com/pixelicc/mowojang-discord-bot)`,
-};
-
 const fetchApi = (path: string, init?: RequestInit) =>
   fetch(`https://mowojang.racon.rip/${path}`, {
     cf: {
@@ -13,14 +8,16 @@ const fetchApi = (path: string, init?: RequestInit) =>
       cacheEverything: true,
     },
     ...init,
-    headers,
+    headers: {
+      "Content-Type": "application/json",
+      "User-Agent": `workerd mowojang-discord-bot/${packageJSON.version} (https://github.com/pixelicc/mowojang-discord-bot)`,
+    },
   });
 
 export const getProfiles = async (players: string[]) => {
   const response = await fetchApi("", {
     method: "POST",
     body: JSON.stringify(players),
-    headers,
   });
   if (!response.ok) throw new Error("Bulk profile lookup failed");
 
