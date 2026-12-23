@@ -12,14 +12,20 @@ function loadDevVars(): Record<string, string> {
       vars[key!] = rest.join("=").replace(/^"|"$/g, "");
     }
     return vars;
-  } catch {
-    return {};
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw error;
   }
 }
 
 const vars = { ...loadDevVars(), ...process.env };
 const applicationId = vars.DISCORD_APPLICATION_ID;
 const token = vars.DISCORD_TOKEN;
+
+if (!applicationId || !token) {
+  console.error("DISCORD_APPLICATION_ID and DISCORD_TOKEN are required to register commands.");
+  process.exit(1);
+}
 
 const URL = `https://discord.com/api/v10/applications/${applicationId}/commands`;
 
