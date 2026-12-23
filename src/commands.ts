@@ -205,9 +205,17 @@ export const convertCommand: Command = {
     privateOption,
   ],
   execute: async (interaction) => {
+    const seenPlayers = new Set<string>();
     const players = getOptionValue(interaction, "players")
       .split(/[\s,]+/)
-      .filter(Boolean);
+      .filter((player) => {
+        if (!player) return false;
+        if (!validatePlayer(player)) return true;
+        const key = (validateUUID(player) ? undashUUID(player) : player).toLowerCase();
+        if (seenPlayers.has(key)) return false;
+        seenPlayers.add(key);
+        return true;
+      });
     if (!players.length) return invalidInputResponse();
     const format = interaction.data?.options?.find((option) => option.name === "uuid_format")?.value ?? "undashed";
     if (format !== "undashed" && format !== "dashed" && format !== "intarray") {
@@ -222,7 +230,7 @@ export const convertCommand: Command = {
     let lookupFailed = false;
     if (validPlayers.length) {
       try {
-        const profiles = await getProfiles([...new Set(validPlayers)]);
+        const profiles = await getProfiles(validPlayers);
         for (const profile of profiles) {
           profilesByPlayer.set(profile.username.toLowerCase(), profile);
           profilesByPlayer.set(undashUUID(profile.UUID).toLowerCase(), profile);
@@ -233,21 +241,25 @@ export const convertCommand: Command = {
       }
     }
 
-    const lines = players.map((player) => {
-      if (!validatePlayer(player)) return [player, "Invalid Input"];
-      if (lookupFailed) return [player, "Error"];
+    const seenProfiles = new Set<string>();
+    const lines = players.flatMap((player) => {
+      if (!validatePlayer(player)) return [[player, "Invalid Input"]];
+      if (lookupFailed) return [[player, "Error"]];
       const profile = profilesByPlayer.get(undashUUID(player).toLowerCase());
-      if (!profile) return [player, "Not Found"];
+      if (!profile) return [[player, "Not Found"]];
+      const profileKey = undashUUID(profile.UUID).toLowerCase();
+      if (seenProfiles.has(profileKey)) return [];
+      seenProfiles.add(profileKey);
       const uuid =
         format === "dashed"
           ? dashUUID(profile.UUID)
           : format === "intarray"
             ? `[I;${UUIDToIntArray(profile.UUID).join(",")}]`
             : undashUUID(profile.UUID);
-      return [profile.username, uuid];
+      return [[profile.username, uuid]];
     });
     const list = ["Username,UUID", ...lines.map((line) => line.map(csvCell).join(","))].join("\r\n");
-    if (list.length + 8 <= 4096 && !list.includes("`")) {
+    if (lines.length <= 10 && list.length + 8 <= 4096 && !list.includes("`")) {
       return {
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
