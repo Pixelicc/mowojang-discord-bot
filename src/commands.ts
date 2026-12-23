@@ -276,7 +276,7 @@ export const convertCommand: Command = {
     }
     return {
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: "Result:", allowed_mentions: { parse: [] } },
+      data: { allowed_mentions: { parse: [] } },
       attachment: {
         filename: `mowojang-result-${Math.floor(Date.now() / 1000)}.csv`,
         content: list,
