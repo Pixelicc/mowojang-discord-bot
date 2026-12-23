@@ -235,7 +235,7 @@ export const convertCommand: Command = {
         data: { content: "Invalid UUID Format. Choose Undashed, Dashed, or IntArray." },
       };
     }
-    const outputFormat = interaction.data?.options?.find((option) => option.name === "output_format")?.value ?? "json";
+    const outputFormat = interaction.data?.options?.find((option) => option.name === "output_format")?.value ?? "csv";
     if (outputFormat !== "csv" && outputFormat !== "json" && outputFormat !== "jsonl") {
       return {
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
