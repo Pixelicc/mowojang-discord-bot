@@ -202,6 +202,17 @@ export const convertCommand: Command = {
         { name: "IntArray", value: "intarray" },
       ],
     },
+    {
+      type: 3,
+      name: "output_format",
+      description: "Output Format",
+      required: false,
+      choices: [
+        { name: "CSV", value: "csv" },
+        { name: "JSON", value: "json" },
+        { name: "JSONL", value: "jsonl" },
+      ],
+    },
     privateOption,
   ],
   execute: async (interaction) => {
@@ -224,29 +235,42 @@ export const convertCommand: Command = {
         data: { content: "Invalid UUID Format. Choose Undashed, Dashed, or IntArray." },
       };
     }
+    const outputFormat = interaction.data?.options?.find((option) => option.name === "output_format")?.value ?? "json";
+    if (outputFormat !== "csv" && outputFormat !== "json" && outputFormat !== "jsonl") {
+      return {
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: "Invalid output Format. Choose CSV, JSON, or JSONL." },
+      };
+    }
 
     const validPlayers = players.filter(validatePlayer);
+    if (validPlayers.length < players.length) {
+      console.warn(`[convert] Skipped ${players.length - validPlayers.length} invalid input(s).`);
+    }
+    if (!validPlayers.length) return invalidInputResponse();
     const profilesByPlayer = new Map<string, { UUID: string; username: string }>();
-    let lookupFailed = false;
-    if (validPlayers.length) {
-      try {
-        const profiles = await getProfiles(validPlayers);
-        for (const profile of profiles) {
-          profilesByPlayer.set(profile.username.toLowerCase(), profile);
-          profilesByPlayer.set(undashUUID(profile.UUID).toLowerCase(), profile);
-        }
-      } catch (err) {
-        console.error(`[convert] Failed to fetch profiles: ${err instanceof Error ? err.message : String(err)}`);
-        lookupFailed = true;
+    try {
+      const profiles = await getProfiles(validPlayers);
+      for (const profile of profiles) {
+        profilesByPlayer.set(profile.username.toLowerCase(), profile);
+        profilesByPlayer.set(undashUUID(profile.UUID).toLowerCase(), profile);
       }
+    } catch (err) {
+      console.error(`[convert] Failed to fetch profiles: ${err instanceof Error ? err.message : String(err)}`);
+      return {
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { embeds: [EMBEDS.API_ERROR] },
+      };
     }
 
     const seenProfiles = new Set<string>();
-    const lines = players.flatMap((player) => {
-      if (!validatePlayer(player)) return [[player, "Invalid Input"]];
-      if (lookupFailed) return [[player, "Error"]];
+    let notFound = 0;
+    const results = validPlayers.flatMap((player) => {
       const profile = profilesByPlayer.get(undashUUID(player).toLowerCase());
-      if (!profile) return [[player, "Not Found"]];
+      if (!profile) {
+        notFound++;
+        return [];
+      }
       const profileKey = undashUUID(profile.UUID).toLowerCase();
       if (seenProfiles.has(profileKey)) return [];
       seenProfiles.add(profileKey);
@@ -256,10 +280,23 @@ export const convertCommand: Command = {
           : format === "intarray"
             ? `[I;${UUIDToIntArray(profile.UUID).join(",")}]`
             : undashUUID(profile.UUID);
-      return [[profile.username, uuid]];
+      return [{ username: profile.username, UUID: uuid }];
     });
-    const list = ["Username,UUID", ...lines.map((line) => line.map(csvCell).join(","))].join("\r\n");
-    if (lines.length <= 10 && list.length + 8 <= 4096 && !list.includes("`")) {
+    if (!results.length) {
+      return {
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { embeds: [EMBEDS.NOT_FOUND] },
+      };
+    }
+    const list =
+      outputFormat === "csv"
+        ? ["Username,UUID", ...results.map((result) => [result.username, result.UUID].map(csvCell).join(","))].join(
+            "\r\n",
+          )
+        : outputFormat === "json"
+          ? JSON.stringify(results, null, 2)
+          : results.map((result) => JSON.stringify(result)).join("\n");
+    if (results.length <= 10 && list.length + 8 <= 4096 && !list.includes("`")) {
       return {
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
@@ -278,9 +315,9 @@ export const convertCommand: Command = {
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
       data: { allowed_mentions: { parse: [] } },
       attachment: {
-        filename: `mowojang-result-${Math.floor(Date.now() / 1000)}.csv`,
+        filename: `mowojang-result-${Math.floor(Date.now() / 1000)}.${outputFormat}`,
         content: list,
-        contentType: "text/csv;charset=utf-8",
+        contentType: `${outputFormat === "csv" ? "text/csv" : outputFormat === "json" ? "application/json" : "application/x-ndjson"};charset=utf-8`,
       },
     };
   },
