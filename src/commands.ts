@@ -7,6 +7,7 @@ import {
   undashUUID,
   UUIDToIntArray,
   validatePlayer,
+  validateUsername,
   validateUUID,
   fetchStatuses,
   orderGroups,
@@ -32,6 +33,14 @@ const getOptionValue = (interaction: Parameters<Command["execute"]>[0], name: st
 const invalidInputResponse = () => ({
   type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
   data: { embeds: [EMBEDS.INVALID_INPUT] },
+});
+
+const notFoundResponse = (player?: string) => ({
+  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+  data: {
+    embeds: [EMBEDS.NOT_FOUND],
+    ...(player && validateUsername(player) ? { components: [COMPONENTS.PROFILE({ username: player })] } : {}),
+  },
 });
 
 const csvCell = (value: string): string => {
@@ -68,12 +77,7 @@ export const uuidCommand: Command = {
         };
       }
       console.log(`[uuid] Player '${player}' not found.`);
-      return {
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          embeds: [EMBEDS.NOT_FOUND],
-        },
-      };
+      return notFoundResponse(player);
     } catch (err) {
       console.error(`[uuid] Failed to fetch profile: ${err instanceof Error ? err.message : String(err)}`);
       return {
@@ -115,12 +119,7 @@ export const usernameCommand: Command = {
         };
       }
       console.log(`[username] Player '${player}' not found.`);
-      return {
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          embeds: [EMBEDS.NOT_FOUND],
-        },
-      };
+      return notFoundResponse(player);
     } catch (err) {
       console.error(`[username] Failed to fetch session profile: ${err instanceof Error ? err.message : String(err)}`);
       return {
@@ -163,12 +162,7 @@ export const profileCommand: Command = {
         };
       }
       console.log(`[profile] Player '${player}' not found.`);
-      return {
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          embeds: [EMBEDS.NOT_FOUND],
-        },
-      };
+      return notFoundResponse(player);
     } catch (err) {
       console.error(`[profile] Failed to fetch profile: ${err instanceof Error ? err.message : String(err)}`);
       return {
@@ -335,12 +329,7 @@ export const sessionCommand: Command = {
         const profile = await getProfile(player);
         if (!profile) {
           console.log(`[session] Player '${player}' not found.`);
-          return {
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              embeds: [EMBEDS.NOT_FOUND],
-            },
-          };
+          return notFoundResponse(player);
         }
         uuid = profile.UUID;
       }
@@ -356,12 +345,7 @@ export const sessionCommand: Command = {
         };
       }
       console.log(`[session] Player '${player}' not found.`);
-      return {
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          embeds: [EMBEDS.NOT_FOUND],
-        },
-      };
+      return notFoundResponse(player);
     } catch (err) {
       console.error(`[session] Failed to fetch session: ${err instanceof Error ? err.message : String(err)}`);
       return {
